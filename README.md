@@ -48,9 +48,11 @@ The supplied components were React/three.js/framer-motion. They're ported here t
 
 ```bash
 cd iqm-academy
-python3 -m http.server 8080        # or: npx serve .
-# open http://localhost:8080   (or double-click "Start IQM Academy.command" on a Mac — v2 uses port 8081)
+python3 -m http.server 8081        # or: npm start
+# open http://localhost:8081   (or double-click "Start IQM Academy.command" on a Mac)
 ```
+
+Always use port 8081. Demo-mode progress is saved in the browser per address, so switching ports starts you with an empty slate.
 
 On the sign-in page, click **Admin**, **Content editor** or **Learner**. All demo accounts use the password `academy2026`.
 
@@ -74,7 +76,7 @@ Demo mode comes with the three pilot learning paths, 20 lessons, 33 questions, 7
 
 ### Step 3: Configure authentication
 1. **Authentication → Sign In / Providers → Email**: keep it enabled. Turn on *Confirm email* for production.
-2. **Authentication → URL Configuration**: set **Site URL** to where you host the app (e.g. `https://academy.iqm.com`, or `http://localhost:8080` while testing) and add it to **Redirect URLs**.
+2. **Authentication → URL Configuration**: set **Site URL** to where you host the app (e.g. `https://academy.iqm.com`, or `http://localhost:8081` while testing) and add it to **Redirect URLs**.
 3. *(Optional, recommended) Company SSO:* **Authentication → Providers → Azure** (Microsoft Entra ID) or **Google**. Enter the client ID and secret from IT, then set `SSO_PROVIDER: 'azure'` (or `'google'`) in `js/config.js`.
 4. Only company emails can join. The allowed domain list lives in the database (`app_settings.allowed_email_domains`, default `{iqm.com}`) and in `js/config.js`. To change it:
    ```sql
@@ -155,16 +157,20 @@ Everything an editor can do, plus:
 ## 4. Architecture
 
 ```
-Browser (static SPA, no build)                       Supabase
-┌───────────────────────────────┐        ┌──────────────────────────────────────┐
-│ views/  learn · studio ·      │        │ Auth (email + SSO, domain-restricted)│
-│         quiz-builder · admin  │        │ Postgres + Row Level Security        │
-│ data/repo.js  (one data API)  │──anon──▶│  RPC submit_attempt (scores in DB)  │
-│   ├─ demo-store.js (browser)  │  key    │  RPC get_assessment_questions       │
-│   └─ supabase-store.js        │        │  RPC issue_certificate               │
-│ core/ scoring · ai · ui · seed│        │ Storage: private 'course-assets'     │
-└───────────────────────────────┘        │ Edge Functions: ai-quiz, ai-assistant│
-                                          │   └─ Anthropic API (key server-side) │
+Browser (static SPA, no build)                  Supabase
+┌───────────────────────────────┐         ┌──────────────────────────────────────┐
+│ views/  learn · studio ·      │         │ Auth (email + SSO, domain-restricted)│
+│         quiz-builder · admin  │         │ Postgres + Row Level Security        │
+│ data/repo.js  (one data API)  │──anon──▶│  RPC submit_attempt (scores in DB)   │
+│   ├─ demo-store.js (browser)  │   key   │  RPC get_assessment_questions        │
+│   └─ supabase-store.js        │         │  RPC issue_certificate               │
+│ core/ scoring · ai · ui · seed│         │ Storage: private 'course-assets'     │
+└───────────────────────────────┘         │ Edge Functions:                      │
+                                          │   ai-quiz, ai-assistant              │
+                                          │     └─ Anthropic API (key in server) │
+                                          │   ai-cover (course card images)      │
+                                          │     └─ OpenAI Images API (key in     │
+                                          │        server), saves to Storage     │
                                           └──────────────────────────────────────┘
 ```
 
@@ -216,7 +222,7 @@ js/data/                   repo (single API) · demo-store · supabase-store
 js/views/                  learn · studio · quiz-builder · admin
 supabase/schema.sql        tables, RLS, RPCs, storage
 supabase/seed.sql          pilot content (generated: npm run seed:sql)
-supabase/functions/        ai-quiz · ai-assistant (Edge Functions)
+supabase/functions/        ai-quiz · ai-assistant · ai-cover (Edge Functions)
 supabase/tests/            RLS test suite
 tests/                     unit tests
 docs/                      ARCHITECTURE · ADMIN_GUIDE · LEARNER_GUIDE
