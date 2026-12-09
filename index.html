@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IQM Academy</title>
+  <meta name="description" content="IQM Academy — internal training platform for Sales, Customer Success and GTM teams.">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/makeover.css">
+  <script>document.documentElement.dataset.theme='dark'</script>
+</head>
+<body>
+  <div id="app"><div style="min-height:100vh;display:grid;place-items:center;color:#8D8D97;background:#000;font:14px system-ui">Loading IQM Academy…</div></div>
+  <noscript>IQM Academy requires JavaScript.</noscript>
+
+  <!-- Configuration first: if Supabase is configured, its client library is loaded. -->
+  <script src="js/config.js"></script>
+  <script>if (IQM.config.SUPABASE_URL) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"><\/script>');</script>
+
+  <!-- Core (no build step: plain scripts, loaded in dependency order) -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/scoring.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/data/demo-store.js"></script>
+  <script src="js/data/supabase-store.js"></script>
+  <script src="js/data/repo.js"></script>
+  <script src="js/core/ai.js"></script>
+  <script src="js/core/logo-data.js"></script>
+  <script src="js/core/activity.js"></script>
+  <script src="js/core/skyline.js"></script>
+  <script src="js/core/bento.js"></script>
+  <script src="js/core/covers.js"></script>
+  <!-- Views -->
+  <script src="js/views/public.js"></script>
+  <script src="js/views/learn.js"></script>
+  <script src="js/views/studio.js"></script>
+  <script src="js/views/quiz-builder.js"></script>
+  <script src="js/views/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
