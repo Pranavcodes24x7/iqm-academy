@@ -500,3 +500,12 @@ create policy "course assets read" on storage.objects for select to authenticate
 create policy "course assets staff write" on storage.objects for insert to authenticated with check (bucket_id = 'course-assets' and public.is_staff());
 create policy "course assets staff update" on storage.objects for update to authenticated using (bucket_id = 'course-assets' and public.is_staff());
 create policy "course assets staff delete" on storage.objects for delete to authenticated using (bucket_id = 'course-assets' and public.is_staff());
+
+-- ---------------------------------------------------------------------
+-- API grants. Newer Supabase projects no longer grant table access to the API roles by default.
+-- RLS above still decides which rows each signed-in user can see or change.
+-- ---------------------------------------------------------------------
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on function public.app_role(), public.is_admin(), public.is_staff(), public.is_active_user(), public.course_visible(uuid) to authenticated;
