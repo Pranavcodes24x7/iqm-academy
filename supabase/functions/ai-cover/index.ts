@@ -3,7 +3,7 @@
 // 'course-assets' bucket, registers it in content_assets and sets it as the course cover.
 // Secrets: OPENAI_API_KEY (required), AI_IMAGE_MODEL (optional, default gpt-image-1).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { cors, json, callerProfile } from '../_shared/common.ts';
+import { cors, json, callerProfile, supabaseKey } from '../_shared/common.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
     // Service role is used only after the caller has been verified as staff above.
-    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, supabaseKey('secret'));
     const path_ = `covers/${courseId}-${Date.now()}.png`;
     const up = await admin.storage.from('course-assets').upload(path_, bytes, { contentType: 'image/png', upsert: true });
     if (up.error) throw up.error;

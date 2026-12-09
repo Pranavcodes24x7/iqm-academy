@@ -9,9 +9,17 @@ export const cors = {
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+/** Read a key whether the project exposes legacy (anon/service_role) or new (publishable/secret) API keys. */
+export function supabaseKey(kind: 'public' | 'secret'): string {
+  const legacy = Deno.env.get(kind === 'public' ? 'SUPABASE_ANON_KEY' : 'SUPABASE_SERVICE_ROLE_KEY');
+  if (legacy) return legacy;
+  const raw = Deno.env.get(kind === 'public' ? 'SUPABASE_PUBLISHABLE_KEYS' : 'SUPABASE_SECRET_KEYS');
+  try { return raw ? JSON.parse(raw).default ?? '' : ''; } catch { return ''; }
+}
+
 /** Resolve the caller's profile using their JWT (RLS applies). */
 export async function callerProfile(req: Request) {
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, supabaseKey('public'), {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
   });
   const { data: { user } } = await supabase.auth.getUser();
